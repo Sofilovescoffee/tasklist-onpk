@@ -1,0 +1,15 @@
+TaskList backend has been deployed.
+
+Namespace: {{ .Release.Namespace }}
+Service: {{ .Release.Name }}
+Port: {{ .Values.service.port }}
+Replicas: {{ .Values.replicaCount }}
+Application version: {{ .Values.config.appVersion }}
+
+Internal API URL:
+  http://{{ .Release.Name }}:{{ .Values.service.port }}
+
+Check the deployment:
+  kubectl get pods,svc -n {{ .Release.Namespace }}
+
+The MongoDB connection string is loaded from a Kubernetes Secret.

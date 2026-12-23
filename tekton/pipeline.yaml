@@ -1,0 +1,38 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: tasklist-cicd
+  namespace: tasklist
+spec:
+  params:
+    - name: version
+      type: string
+
+  tasks:
+    - name: build-frontend
+      taskRef:
+        name: tasklist-build
+      params:
+        - name: component
+          value: frontend
+        - name: version
+          value: $(params.version)
+
+    - name: build-backend
+      taskRef:
+        name: tasklist-build
+      params:
+        - name: component
+          value: backend
+        - name: version
+          value: $(params.version)
+
+    - name: deploy
+      runAfter:
+        - build-frontend
+        - build-backend
+      taskRef:
+        name: tasklist-deploy
+      params:
+        - name: version
+          value: $(params.version)

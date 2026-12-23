@@ -1,0 +1,23 @@
+TaskList frontend has been deployed.
+
+Namespace: {{ .Release.Namespace }}
+Service: {{ .Release.Name }}
+Service type: {{ .Values.service.type }}
+Replicas: {{ .Values.replicaCount }}
+Application version: {{ .Values.config.appVersion }}
+Backend URL: {{ .Values.config.backendUrl }}
+
+{{- if eq .Values.service.type "NodePort" }}
+
+NodePort: {{ .Values.service.nodePort }}
+
+For local Minikube deployment:
+  minikube service {{ .Release.Name }} -n {{ .Release.Namespace }} -p onpk-semestralka --url
+
+{{- end }}
+
+Check the deployment:
+  kubectl get pods,svc -n {{ .Release.Namespace }}
+
+For local access using port forwarding:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ .Release.Name }} 3000:{{ .Values.service.port }}

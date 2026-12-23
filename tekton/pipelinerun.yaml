@@ -1,0 +1,16 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: tasklist-cicd-
+  namespace: tasklist
+spec:
+  pipelineRef:
+    name: tasklist-cicd
+  taskRunTemplate:
+    serviceAccountName: tasklist-pipeline
+  taskRunSpecs:
+    - pipelineTaskName: deploy
+      serviceAccountName: tasklist-deployer
+  params:
+    - name: version
+      value: "1.0.2"

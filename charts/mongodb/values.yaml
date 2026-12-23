@@ -1,0 +1,20 @@
+replicaCount: 1
+
+image:
+  repository: docker.io/library/mongo
+  tag: "7"
+  pullPolicy: IfNotPresent
+
+service:
+  port: 27017
+
+auth:
+  secretName: tasklist-mongodb-secret
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

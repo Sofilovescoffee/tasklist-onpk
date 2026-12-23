@@ -1,0 +1,36 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: tasklist-deploy
+  namespace: tasklist
+spec:
+  params:
+    - name: version
+      type: string
+
+  steps:
+    - name: deploy
+      image: docker.io/alpine/helm:4.3.0
+      env:
+        - name: VERSION
+          value: $(params.version)
+      script: |
+        #!/bin/sh
+        set -e
+
+        tar -xzf /input/source.tar.gz -C /workspace
+
+        helm upgrade --install tasklist-mongodb /workspace/charts/mongodb -n tasklist --wait --timeout 5m
+
+        helm upgrade --install tasklist-backend /workspace/charts/backend -n tasklist --set-string image.tag="$VERSION" --set-string config.appVersion="$VERSION" --wait --timeout 5m
+
+        helm upgrade --install tasklist-frontend /workspace/charts/frontend -n tasklist --set-string image.tag="$VERSION" --set-string config.appVersion="$VERSION" --wait --timeout 5m
+
+      volumeMounts:
+        - name: source-archive
+          mountPath: /input
+
+  volumes:
+    - name: source-archive
+      configMap:
+        name: tasklist-source

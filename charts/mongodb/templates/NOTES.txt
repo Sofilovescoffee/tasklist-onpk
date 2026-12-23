@@ -1,0 +1,12 @@
+MongoDB has been deployed.
+
+Namespace: {{ .Release.Namespace }}
+Service: {{ .Release.Name }}
+Port: {{ .Values.service.port }}
+Secret: {{ .Values.auth.secretName }}
+
+Check the deployment:
+  kubectl get pods,svc -n {{ .Release.Namespace }}
+
+MongoDB uses emptyDir storage.
+Data will be lost when the pod is removed.

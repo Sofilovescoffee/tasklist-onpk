@@ -1,0 +1,53 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: tasklist-build
+  namespace: tasklist
+spec:
+  params:
+    - name: component
+      type: string
+    - name: version
+      type: string
+
+  steps:
+    - name: prepare-source
+      image: docker.io/library/busybox:1.37
+      script: |
+        tar -xzf /input/source.tar.gz -C /workspace/source
+      volumeMounts:
+        - name: source-archive
+          mountPath: /input
+        - name: source
+          mountPath: /workspace/source
+
+    - name: build-and-push
+      image: ghcr.io/osscontainertools/kaniko:v1.27.3-debug
+      command:
+        - /kaniko/executor
+      args:
+        - --dockerfile=/workspace/source/$(params.component)/Dockerfile
+        - --context=dir:///workspace/source/$(params.component)
+        - --destination=docker.io/sofilovescoffee/tasklist-$(params.component):$(params.version)
+      env:
+        - name: DOCKER_CONFIG
+          value: /kaniko/.docker
+      volumeMounts:
+        - name: source
+          mountPath: /workspace/source
+        - name: docker-config
+          mountPath: /kaniko/.docker
+          readOnly: true
+
+  volumes:
+    - name: source
+      emptyDir: {}
+    - name: source-archive
+      configMap:
+        name: tasklist-source
+    - name: docker-config
+      secret:
+        secretName: dockerhub-credentials
+        items:
+          - key: .dockerconfigjson
+            path: config.json
